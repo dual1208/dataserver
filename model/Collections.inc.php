@@ -347,7 +347,7 @@ class Zotero_Collections {
 	
 	private static function validateJSONCollection($json, $requestParams, $partialUpdate=false) {
 		if (!is_object($json)) {
-			throw new Exception('$json must be a decoded JSON object');
+			throw new Exception('Uploaded data must be a JSON object', Z_ERROR_INVALID_INPUT);
 		}
 		
 		if ($partialUpdate) {

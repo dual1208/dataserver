@@ -743,7 +743,7 @@ class ItemsController extends ApiController {
 					$this->queryParams['format'] = null;
 				}
 				else {
-					throw new Exception("Unexpected format '$format'");
+					throw new Exception("Unexpected format '$format'", Z_ERROR_INVALID_INPUT);
 				}
 		}
 	}

@@ -425,28 +425,28 @@ class Zotero_API {
 							
 							case 'collectionKeyList':
 								if ($action != 'collections') {
-									throw new Exception("order=collectionKeyList is not valid for this request");
+									throw new Exception("order=collectionKeyList is not valid for this request", Z_ERROR_INVALID_INPUT);
 								}
 								if (!isset($queryParams['collectionKey'])) {
-									throw new Exception("order=collectionKeyList requires the collectionKey parameter");
+									throw new Exception("order=collectionKeyList requires the collectionKey parameter", Z_ERROR_INVALID_INPUT);
 								}
 								break;
 							
 							case 'itemKeyList':
 								if ($action != 'items') {
-									throw new Exception("order=itemKeyList is not valid for this request");
+									throw new Exception("order=itemKeyList is not valid for this request", Z_ERROR_INVALID_INPUT);
 								}
 								if (!isset($queryParams['itemKey'])) {
-									throw new Exception("order=itemKeyList requires the itemKey parameter");
+									throw new Exception("order=itemKeyList requires the itemKey parameter", Z_ERROR_INVALID_INPUT);
 								}
 								break;
 							
 							case 'searchKeyList':
 								if ($action != 'searches') {
-									throw new Exception("order=searchKeyList is not valid for this request");
+									throw new Exception("order=searchKeyList is not valid for this request", Z_ERROR_INVALID_INPUT);
 								}
 								if (!isset($queryParams['searchKey'])) {
-									throw new Exception("order=searchKeyList requires the searchKey parameter");
+									throw new Exception("order=searchKeyList requires the searchKey parameter", Z_ERROR_INVALID_INPUT);
 								}
 								break;
 						}
@@ -1120,7 +1120,7 @@ class Zotero_API {
 					echo $export['body'];
 				}
 				else {
-					throw new Exception("Unexpected format '$format'");
+					throw new Exception("Unexpected format '$format'", Z_ERROR_INVALID_INPUT);
 				}
 		}
 	}

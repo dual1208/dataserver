@@ -252,7 +252,7 @@ class TagsController extends ApiController {
 			break;
 		
 		default:
-			throw new Exception("Unexpected format '" . $this->queryParams['format'] . "'");
+			throw new Exception("Unexpected format '" . $this->queryParams['format'] . "'", Z_ERROR_INVALID_INPUT);
 		}
 	}
 }

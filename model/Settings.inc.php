@@ -136,7 +136,7 @@ class Zotero_Settings extends Zotero_ClassicDataObjects {
 	
 	private static function validateJSONObject($name, $json, $requestParams) {
 		if (!is_object($json)) {
-			throw new Exception('$json must be a decoded JSON object');
+			throw new Exception('Uploaded data must be a JSON object', Z_ERROR_INVALID_INPUT);
 		}
 		
 		$requiredProps = array('value');
@@ -296,7 +296,7 @@ class Zotero_Settings extends Zotero_ClassicDataObjects {
 	
 	protected static function validateMultiObjectJSON($json, $requestParams) {
 		if (!is_object($json)) {
-			throw new Exception('$json must be a decoded JSON object');
+			throw new Exception('Uploaded data must be a JSON object', Z_ERROR_INVALID_INPUT);
 		}
 		
 		if (sizeOf(get_object_vars($json)) > Zotero_API::$maxWriteSettings) {
