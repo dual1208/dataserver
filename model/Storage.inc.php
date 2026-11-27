@@ -815,7 +815,9 @@ class Zotero_Storage {
 				['key' => $info->hash],
 				['acl' => 'private'],
 				['Content-MD5' => $contentMD5],
-				['content-length-range', $info->size, $info->size],
+				// Integers, as in the S3 documentation ($info->size is the request string;
+				// S3 tolerates strings, S3-compatible servers such as RustFS reject them)
+				['content-length-range', (int) $info->size, (int) $info->size],
 				['success_action_status' => $successStatus],
 				['x-amz-credential' => $credentials],
 				['x-amz-algorithm' => $algorithm],
