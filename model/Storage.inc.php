@@ -768,8 +768,10 @@ class Zotero_Storage {
 		$credentials = implode('/', $scope);
 		
 		$policy = [
+			// ISO 8601 with a zero-padded hour ('G' produced e.g. "T9:05:03Z", which
+			// S3-compatible servers reject as an invalid policy document)
 			'expiration' => gmdate(
-				'Y-m-d\TG:i:s\Z', strtotime('+' . self::$s3PresignedRequestTTL . ' seconds')
+				'Y-m-d\TH:i:s\Z', strtotime('+' . self::$s3PresignedRequestTTL . ' seconds')
 			),
 			'conditions' => [
 				['bucket' => Z_CONFIG::$S3_BUCKET],
