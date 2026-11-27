@@ -28,6 +28,15 @@ class Z_CONFIG {
 	// Shared with the full-text-indexer and purge scripts.
 	public static $FULLTEXT_INDEXING_TABLE = "FullTextIndexing";
 	public static $S3_BUCKET_ERRORS = '';
+	// Self-hosting (optional): S3-compatible storage and local AWS emulators.
+	// S3_ENDPOINT is what the server uses; S3_PUBLIC_ENDPOINT is what clients use for
+	// upload forms and presigned download URLs (defaults to S3_ENDPOINT behaviour)
+	public static $S3_ENDPOINT = '';
+	public static $S3_PUBLIC_ENDPOINT = '';
+	// Force one storage class for new objects (e.g., 'STANDARD'); empty = AWS defaults
+	public static $S3_STORAGE_CLASS = '';
+	public static $DYNAMODB_ENDPOINT = '';
+	public static $SQS_ENDPOINT = '';
 	public static $SNS_ALERT_TOPIC = '';
 
 	public static $REDIS_HOSTS = [

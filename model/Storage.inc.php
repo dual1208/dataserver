@@ -114,12 +114,14 @@ class Zotero_Storage {
 			}
 		}
 		
-		$cmd = $s3Client->getCommand('GetObject', [
+		// Presigned URLs are opened by the client, so sign them for the public endpoint
+		$presignClient = self::getPublicS3Client() ?: $s3Client;
+		$cmd = $presignClient->getCommand('GetObject', [
 			'Bucket' => Z_CONFIG::$S3_BUCKET,
 			'Key' => $key,
 			'ResponseContentType' => $info['zip'] ? 'application/zip' : $contentType
 		]);
-		return (string) $s3Client->createPresignedRequest($cmd, "+$ttl seconds")->getUri();
+		return (string) $presignClient->createPresignedRequest($cmd, "+$ttl seconds")->getUri();
 	}
 	
 	
@@ -193,7 +195,7 @@ class Zotero_Storage {
 			'Bucket' => Z_CONFIG::$S3_BUCKET,
 			'Key' => $info->hash,
 			'ACL' => 'private',
-			'StorageClass' => 'INTELLIGENT_TIERING'
+			'StorageClass' => self::getStorageClass('INTELLIGENT_TIERING')
 		]);
 		
 		return self::addFile($info);
@@ -258,7 +260,40 @@ class Zotero_Storage {
 	
 	
 	public static function getUploadBaseURL() {
+		// Self-hosting: S3-compatible storage reachable by clients at S3_PUBLIC_ENDPOINT
+		// (path-style addressing)
+		if (!empty(Z_CONFIG::$S3_PUBLIC_ENDPOINT)) {
+			return rtrim(Z_CONFIG::$S3_PUBLIC_ENDPOINT, '/') . '/' . Z_CONFIG::$S3_BUCKET . '/';
+		}
 		return "https://" . Z_CONFIG::$S3_BUCKET . ".s3.amazonaws.com/";
+	}
+	
+	
+	/**
+	 * S3 storage class to use for a new object. S3-compatible servers often support only
+	 * STANDARD, so self-hosted installs can force one class with S3_STORAGE_CLASS.
+	 */
+	public static function getStorageClass($default) {
+		if (!empty(Z_CONFIG::$S3_STORAGE_CLASS)) {
+			return Z_CONFIG::$S3_STORAGE_CLASS;
+		}
+		return $default;
+	}
+	
+	
+	/**
+	 * S3 client for URLs handed to clients (presigned downloads) when the server reaches
+	 * S3-compatible storage at a different address than clients do. Signing needs no
+	 * network access, so the server never connects to this endpoint itself.
+	 */
+	private static function getPublicS3Client() {
+		if (empty(Z_CONFIG::$S3_PUBLIC_ENDPOINT)) {
+			return false;
+		}
+		return Z_Core::$AWS->createS3([
+			'endpoint' => Z_CONFIG::$S3_PUBLIC_ENDPOINT,
+			'use_path_style_endpoint' => true
+		]);
 	}
 	
 	

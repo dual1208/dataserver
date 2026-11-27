@@ -254,6 +254,20 @@ else {
 		'secret' => Z_CONFIG::$AWS_SECRET_KEY
 	];
 }
+// Self-hosting: optional endpoints for S3-compatible storage (e.g., MinIO) and local
+// AWS emulators. Unset values leave the AWS defaults untouched.
+if (!empty(Z_CONFIG::$S3_ENDPOINT)) {
+	$awsConfig['S3'] = [
+		'endpoint' => Z_CONFIG::$S3_ENDPOINT,
+		'use_path_style_endpoint' => true
+	];
+}
+if (!empty(Z_CONFIG::$DYNAMODB_ENDPOINT)) {
+	$awsConfig['DynamoDb'] = ['endpoint' => Z_CONFIG::$DYNAMODB_ENDPOINT];
+}
+if (!empty(Z_CONFIG::$SQS_ENDPOINT)) {
+	$awsConfig['Sqs'] = ['endpoint' => Z_CONFIG::$SQS_ENDPOINT];
+}
 Z_Core::$AWS = new Aws\Sdk($awsConfig);
 unset($awsConfig);
 
