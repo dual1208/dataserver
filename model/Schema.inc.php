@@ -139,7 +139,7 @@ class Schema {
 			if (!isset(self::$schema['locales']['en-US'])) {
 				throw new \Exception("Locales not available");
 			}
-			Z_Core::logError("Locale $locale not found");
+			\Z_Core::logError("Locale $locale not found");
 			return self::$schema['locales']['en-US'];
 		}
 		return self::$schema['locales'][$locale];
@@ -169,7 +169,7 @@ class Schema {
 			if (!isset(self::$schema['locales']['en-US'])) {
 				throw new \Exception("Locales not available");
 			}
-			Z_Core::logError("Locale $locale not found");
+			\Z_Core::logError("Locale $locale not found");
 			return 'en-US';
 		}
 		usort($locales, function ($a, $b) {

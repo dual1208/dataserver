@@ -65,6 +65,12 @@ class Zotero_CreatorTypes {
 	);
 	
 	public static function getID($typeOrTypeID) {
+		// Type/field names and IDs are ASCII alphanumerics; anything else (e.g., a fuzzed
+		// query parameter) would otherwise reach MySQL, which can't compare 4-byte UTF-8
+		// with the utf8mb3 name columns and fails the request with a 500
+		if (!is_scalar($typeOrTypeID) || !preg_match('/^[A-Za-z0-9]+$/', (string) $typeOrTypeID)) {
+			return false;
+		}
 		if (isset(self::$typeIDs[$typeOrTypeID])) {
 			return self::$typeIDs[$typeOrTypeID];
 		}

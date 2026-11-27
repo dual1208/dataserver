@@ -163,17 +163,17 @@ class Zotero_ClassicDataObjects {
 		$type = static::field('object');
 		
 		if ($type == 'relation') {
-			if (!preg_match('/[a-f0-9]{32}/', $key)) {
-				throw new Exception("Invalid key '$key'");
+			if (!preg_match('/^[a-f0-9]{32}$/', $key)) {
+				throw new Exception("Invalid key '$key'", Z_ERROR_INVALID_INPUT);
 			}
 		}
 		else if ($type == 'setting') {
-			if (!preg_match('/[a-zA-Z0-9]{1,1000}/', $key)) {
-				throw new Exception("Invalid key '$key'");
+			if (!preg_match('/^[a-zA-Z0-9_]{1,1000}$/', $key)) {
+				throw new Exception("Invalid key '$key'", Z_ERROR_INVALID_INPUT);
 			}
 		}
-		else if (!preg_match('/[A-Z0-9]{8}/', $key)) {
-			throw new Exception("Invalid key '$key'");
+		else if (!preg_match('/^[A-Z0-9]{8}$/', $key)) {
+			throw new Exception("Invalid key '$key'", Z_ERROR_INVALID_INPUT);
 		}
 		
 		return !!self::getPrimaryDataByKey($libraryID, $key);
@@ -224,12 +224,12 @@ class Zotero_ClassicDataObjects {
 			throw new Exception("Invalid libraryID '$libraryID'");
 		}
 		if ($type == 'relation') {
-			if (!preg_match('/[a-f0-9]{32}/', $key)) {
-				throw new Exception("Invalid key '$key'");
+			if (!preg_match('/^[a-f0-9]{32}$/', $key)) {
+				throw new Exception("Invalid key '$key'", Z_ERROR_INVALID_INPUT);
 			}
 		}
-		else if (!preg_match('/[A-Z0-9]{8}/', $key) && $type != 'setting') {
-			throw new Exception("Invalid key '$key'");
+		else if (!preg_match('/^[A-Z0-9]{8}$/', $key) && $type != 'setting') {
+			throw new Exception("Invalid key '$key'", Z_ERROR_INVALID_INPUT);
 		}
 		
 		if (isset(self::$primaryDataByKey[$type][$libraryID][$key])) {

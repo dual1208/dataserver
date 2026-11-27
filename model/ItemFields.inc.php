@@ -42,6 +42,12 @@ class Zotero_ItemFields {
 	
 	
 	public static function getID($fieldOrFieldID) {
+		// Type/field names and IDs are ASCII alphanumerics; anything else (e.g., a fuzzed
+		// query parameter) would otherwise reach MySQL, which can't compare 4-byte UTF-8
+		// with the utf8mb3 name columns and fails the request with a 500
+		if (!is_scalar($fieldOrFieldID) || !preg_match('/^[A-Za-z0-9]+$/', (string) $fieldOrFieldID)) {
+			return false;
+		}
 		// TODO: batch load
 		
 		if (isset(self::$fieldIDCache[$fieldOrFieldID])) {

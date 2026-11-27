@@ -184,8 +184,8 @@ trait Zotero_DataObjects {
 		
 		$type = self::$objectType;
 		
-		if (!preg_match('/[A-Z0-9]{8}/', $key)) {
-			throw new Exception("Invalid key '$key'");
+		if (!preg_match('/^[A-Z0-9]{8}$/', $key)) {
+			throw new Exception("Invalid key '$key'", Z_ERROR_INVALID_INPUT);
 		}
 		
 		return !!self::getIDFromLibraryAndKey($libraryID, $key);
