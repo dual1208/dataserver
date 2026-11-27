@@ -157,9 +157,12 @@ class Zotero_Items {
 		if ($onlyTopLevel) {
 			$sql .= "LEFT JOIN itemTopLevel ITL ON (ITL.itemID=I.itemID) ";
 			
-			// For some /top requests, pull in the top-level item's items row
+			// For some /top requests, pull in the top-level item's items row. `since` needs it
+			// too: it filters on $itemVersionSelector (ITLI.version) whenever ITLI is in use,
+			// e.g. /top?q=...&since=N, which otherwise failed with "Unknown column 'ITLI.version'"
 			if (!$skipITLI
-					&& ($params['format'] == 'keys' || $params['format'] == 'versions' || $topLevelItemSort)) {
+					&& ($params['format'] == 'keys' || $params['format'] == 'versions' || $topLevelItemSort
+						|| !empty($params['since']))) {
 				$sql .= "LEFT JOIN items ITLI ON (ITLI.itemID=$itemIDSelector) ";
 			}
 		}
