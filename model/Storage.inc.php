@@ -682,8 +682,10 @@ class Zotero_Storage {
 		}
 		$prefix .= "--$boundary\r\nContent-Disposition: form-data; name=\"file\"\r\n\r\n";
 		
-		// Suffix
-		$suffix = "\r\n--$boundary--";
+		// Suffix. RFC 2046 makes the CRLF after the close delimiter optional and S3 accepts
+		// it either way, but some S3-compatible servers (e.g., RustFS) reject the form
+		// without it. Clients send prefix + file + suffix verbatim, so add it here.
+		$suffix = "\r\n--$boundary--\r\n";
 		
 		$attachmentProxy = false;
 		try {
