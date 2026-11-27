@@ -933,7 +933,7 @@ class ItemsController extends ApiController {
 				if (empty($_REQUEST['md5'])) {
 					$this->e400('MD5 hash not provided');
 				}
-				if (!preg_match('/[abcdefg0-9]{32}/', $_REQUEST['md5'])) {
+				if (!preg_match('/^[a-f0-9]{32}$/', $_REQUEST['md5'])) {
 					$this->e400('Invalid MD5 hash');
 				}
 				if (!isset($_REQUEST['filename']) || $_REQUEST['filename'] === "") {
@@ -946,7 +946,7 @@ class ItemsController extends ApiController {
 				// of the main file. We use the former for S3, and we store the latter in the
 				// upload log to set the attachment metadata with them on file registration.
 				if (!empty($_REQUEST['zipMD5'])) {
-					if (!preg_match('/[abcdefg0-9]{32}/', $_REQUEST['zipMD5'])) {
+					if (!preg_match('/^[a-f0-9]{32}$/', $_REQUEST['zipMD5'])) {
 						$this->e400('Invalid ZIP MD5 hash');
 					}
 					if (empty($_REQUEST['zipFilename'])) {

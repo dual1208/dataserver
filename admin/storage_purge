@@ -12,7 +12,7 @@ define('SET_NAME_EXISTING', 'storage:keys:existing');
 define('SET_NAME_S3', 'storage:keys:s3');
 define('SET_NAME_DIFF', 'storage:keys:diff');
 define('MAX_TIME', time() - (60 * 60 * 24 * 30 * 6)); // 6 months
-define('DRY_RUN', false);
+define('DRY_RUN', !empty(getenv('DRY_RUN')));
 
 $startKey = empty($argv[1]) ? false : $argv[1];
 
@@ -110,17 +110,35 @@ function deleteFromS3() {
 			continue;
 		}
 		
-		$info = Zotero_Storage::getLocalFileInfo($info);
-		if ($info) {
-			$lastAdded = DateTime::createFromFormat('Y-m-d H:i:s', $info['lastAdded']);
-			if ($lastAdded->getTimestamp() > MAX_TIME) {
-				//echo "$key was modified in storageFiles ({$info['lastAdded']}) -- skipping\n";
+		// Current-format keys are the hash alone and can correspond to several storageFiles
+		// rows (same content under different filenames)
+		if ($info->filename === null) {
+			$rows = Zotero_DB::query(
+				"SELECT storageFileID, lastAdded FROM storageFiles WHERE hash=?", $info->hash
+			) ?: [];
+		}
+		else {
+			$row = Zotero_Storage::getLocalFileInfo($info);
+			$rows = $row ? [$row] : [];
+		}
+		if ($rows) {
+			$recent = false;
+			foreach ($rows as $row) {
+				$lastAdded = DateTime::createFromFormat('Y-m-d H:i:s', $row['lastAdded']);
+				if ($lastAdded->getTimestamp() > MAX_TIME) {
+					$recent = true;
+					break;
+				}
+			}
+			if ($recent) {
 				$ignoredDB++;
 				continue;
 			}
 			echo "$key not added recently -- deleting from DB and S3\n";
 			if (!DRY_RUN) {
-				Zotero_DB::queryFromStatement($deleteStatement, $info['storageFileID']);
+				foreach ($rows as $row) {
+					Zotero_DB::queryFromStatement($deleteStatement, $row['storageFileID']);
+				}
 			}
 		}
 		else {

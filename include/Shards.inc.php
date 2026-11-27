@@ -250,12 +250,15 @@ class Zotero_Shards {
 			'settings',
 			'tags',
 			'collectionItems',
+			'deletedCollections',
 			'deletedItems',
+			'deletedSearches',
 			'groupItems',
 			'itemAnnotations',
 			'itemAttachments',
 			'itemCreators',
 			'itemData',
+			'itemFulltext',
 			'itemNotes',
 			'itemRelated',
 			'itemSortFields',
@@ -282,6 +285,7 @@ class Zotero_Shards {
 				case 'savedSearches':
 				case 'settings':
 				case 'shardLibraries':
+				case 'itemFulltext':
 				case 'syncDeleteLogIDs':
 				case 'syncDeleteLogKeys':
 				case 'tags':
@@ -309,6 +313,19 @@ class Zotero_Shards {
 					$sql = "SELECT SSC.* FROM savedSearchConditions SSC
 							JOIN savedSearches USING (searchID) WHERE libraryID=?";
 					break;
+				
+				case 'deletedCollections':
+					$sql = "SELECT T.* FROM deletedCollections T
+							JOIN collections USING (collectionID) WHERE libraryID=?";
+					break;
+				
+				case 'deletedSearches':
+					$sql = "SELECT T.* FROM deletedSearches T
+							JOIN savedSearches USING (searchID) WHERE libraryID=?";
+					break;
+				
+				default:
+					throw new Exception("No copy query for table '$table'");
 			}
 			
 			$rows = Zotero_DB::query($sql, $libraryID, $currentShardID);
@@ -365,8 +382,13 @@ class Zotero_Shards {
 	
 	
 	private static function deleteLibrary($libraryID, $shardID) {
-		$sql = "DELETE FROM shardLibraries WHERE libraryID=?";
-		Zotero_DB::query($sql, $libraryID, $shardID);
+		Zotero_DB::beginTransaction();
+		// itemFulltext references itemAttachments without ON DELETE CASCADE, so the cascade
+		// from shardLibraries would fail for any library with indexed full-text content.
+		// (Only the MySQL rows on this shard -- the S3 content is keyed by library and shared.)
+		Zotero_DB::query("DELETE FROM itemFulltext WHERE libraryID=?", $libraryID, $shardID);
+		Zotero_DB::query("DELETE FROM shardLibraries WHERE libraryID=?", $libraryID, $shardID);
+		Zotero_DB::commit();
 	}
 }
 ?>

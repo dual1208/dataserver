@@ -110,7 +110,10 @@ class Zotero_Collection extends Zotero_DataObject {
 				
 				if (!$isNew) {
 					if ($newParentCollection->id == $collectionID) {
-						trigger_error("Cannot move collection $this->_id into itself!", E_USER_ERROR);
+						throw new Exception(
+							"Cannot move collection '$this->_key' into itself",
+							Z_ERROR_INVALID_INPUT
+						);
 					}
 					
 					// If the designated parent collection is already within this

@@ -376,9 +376,14 @@ trait Zotero_DataObjects {
 					throw ($e);
 				}
 				
-				// If object key given, include that
-				$resultKey = isset($jsonObject->$keyProp)
-					? $jsonObject->$keyProp : '';
+				// If object key given, include that (`key` in API v3, `itemKey` etc. before)
+				if (isset($jsonObject->key) && is_string($jsonObject->key)) {
+					$resultKey = $jsonObject->key;
+				}
+				else {
+					$resultKey = isset($jsonObject->$keyProp)
+						? $jsonObject->$keyProp : '';
+				}
 				
 				$parsed = $results->addFailure($i, $resultKey, $e);
 				if (!empty($parsed['log'])) {

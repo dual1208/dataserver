@@ -8,7 +8,9 @@ CREATE EVENT purgeOldKeys
         EVERY 1 DAY
     DO
         BEGIN
-            DELETE FROM `keys` WHERE lastSeen < NOW() - INTERVAL 2 YEAR;
+            -- lastUsed is '0000-00-00 00:00:00' for keys that were never used, so compare the later
+            -- of dateAdded and lastUsed to avoid deleting new, not-yet-used keys
+            DELETE FROM `keys` WHERE GREATEST(dateAdded, lastUsed) < NOW() - INTERVAL 2 YEAR;
             DELETE FROM keyAccessLog WHERE timestamp < NOW() - INTERVAL 2 YEAR;
         END |
 

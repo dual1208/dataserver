@@ -11,4 +11,5 @@ $libraryID = $argv[1];
 $shardID = $argv[2] ?? Zotero_Shards::getNextShard();
 
 echo "Moving library $libraryID to shard $shardID\n";
+echo "Note: writes to the library during the move are lost -- stop API writes to it first\n";
 Zotero_Shards::moveLibrary($libraryID, $shardID);

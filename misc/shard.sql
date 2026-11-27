@@ -221,7 +221,8 @@ CREATE TABLE `items` (
   PRIMARY KEY (`itemID`),
   UNIQUE KEY `key` (`libraryID`,`key`),
   KEY `itemTypeID` (`itemTypeID`),
-  KEY `serverDateModified` (`serverDateModified`)
+  KEY `serverDateModified` (`serverDateModified`),
+  KEY `libraryVersion` (`libraryID`,`version`)
 ) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
 
 

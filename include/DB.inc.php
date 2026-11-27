@@ -455,6 +455,11 @@ class Zotero_DB {
 	
 	public static function addCallback($action, $cb) {
 		$instance = self::getInstance();
+		// Only these actions are ever fired; reject anything else so a typo can't
+		// silently register a callback that never runs
+		if (!isset($instance->callbacks[$action])) {
+			throw new Exception("Invalid callback action '$action'");
+		}
 		$instance->callbacks[$action][] = $cb;
 	}
 	

@@ -411,9 +411,15 @@ class Zotero_Libraries {
 	}
 	
 	
+	/**
+	 * There is no library-level lock any more: API writes are serialized by the row lock
+	 * taken on shardLibraries when the library version is bumped. This used to throw
+	 * unconditionally, which made Zotero_Shards::copyLibrary()/moveLibrary() (and so
+	 * admin/move_library) fail on every call. Callers that need a library to be quiescent,
+	 * such as a shard move, must stop writes to it themselves (e.g., maintenance mode).
+	 */
 	public static function isLocked($libraryID) {
-		// TODO
-		throw new Exception("Use last modified timestamp?");
+		return false;
 	}
 	
 	

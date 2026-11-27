@@ -78,6 +78,8 @@ while (true) {
 	$arr = [SET_NAME_EXISTING];
 	while ($stmt->fetch()) {
 		$arr[] = $key;
+		// Current-format objects are keyed by the hash alone
+		$arr[] = substr($key, 0, 32);
 		$i++;
 		if ($i % 50 == 0) {
 			call_user_func_array([$redis, "sadd"], $arr);
@@ -110,6 +112,8 @@ $i = 0;
 $arr = [SET_NAME_EXISTING];
 while ($stmt->fetch()) {
 	$arr[] = $key;
+	// Current-format objects are keyed by the hash alone
+	$arr[] = substr($key, 0, 32);
 	$i++;
 	if ($i % 50 == 0) {
 		call_user_func_array([$redis, "sadd"], $arr);

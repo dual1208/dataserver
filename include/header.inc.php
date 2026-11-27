@@ -195,7 +195,7 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] == 'GET') {
 // Database callbacks
 Zotero_DB::addCallback("begin", array("Zotero_Notifier", "begin"));
 Zotero_DB::addCallback("commit", array("Zotero_Notifier", "commit"));
-Zotero_DB::addCallback("callback", array("Zotero_Notifier", "reset"));
+Zotero_DB::addCallback("rollback", array("Zotero_Notifier", "reset"));
 Zotero_NotifierObserver::init();
 
 // Memcached
@@ -209,7 +209,7 @@ Z_Core::$MC = new Z_MemcachedClientLocal(
 );
 Zotero_DB::addCallback("begin", array(Z_Core::$MC, "begin"));
 Zotero_DB::addCallback("commit", array(Z_Core::$MC, "commit"));
-Zotero_DB::addCallback("reset", array(Z_Core::$MC, "reset"));
+Zotero_DB::addCallback("rollback", array(Z_Core::$MC, "rollback"));
 
 // Register shutdown handler to commit read snapshot if one was started.
 // The snapshot itself is started after init() in ApiController to avoid

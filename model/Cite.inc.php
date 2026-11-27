@@ -368,7 +368,7 @@ class Zotero_Cite {
 		if ($queryParams['locale'] != "en-US"
 				&& preg_match('/^[a-z]{2}(-[A-Z]{2})?/', $queryParams['locale'], $matches)) {
 			if (strlen($matches[0]) == 2) {
-				$matches[0] = $matches . '-' . strtoupper($matches[0]);
+				$matches[0] = $matches[0] . '-' . strtoupper($matches[0]);
 			}
 			$url .= "&locale=" . $matches[0];
 		}

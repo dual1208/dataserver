@@ -297,10 +297,6 @@ class Z_MemcachedClientLocal {
 			return;
 		}
 		
-		if (!$this->queue) {
-			return;
-		}
-		
 		$this->queuing = false;
 		$this->queue = array();
 		$this->queueKeyPos = array();
