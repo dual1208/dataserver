@@ -1172,15 +1172,24 @@ class ApiController extends Controller {
 	 * if the library hasn't been updated since If-Modified-Since-Version
 	 */
 	protected function checkLibraryIfModifiedSinceVersion($action) {
-		if (!$this->singleObject
-				&& in_array(
+		if ($this->singleObject
+				|| !in_array(
 					$action, ["items", "collections", "searches", "settings", "tags"]
 				)
-				&& isset($_SERVER['HTTP_IF_MODIFIED_SINCE_VERSION'])
-				&& !$this->isWriteMethod()
-				&& $this->permissions->canAccess($this->objectLibraryID)
-				&& Zotero_Libraries::getVersion($this->objectLibraryID)
-					<= $_SERVER['HTTP_IF_MODIFIED_SINCE_VERSION']) {
+				|| !isset($_SERVER['HTTP_IF_MODIFIED_SINCE_VERSION'])
+				|| $this->isWriteMethod()) {
+			return;
+		}
+		
+		// Validate like If-Unmodified-Since-Version: comparing the library version with a
+		// non-numeric string compared them as strings, so e.g. "abc" produced a 304
+		$version = $_SERVER['HTTP_IF_MODIFIED_SINCE_VERSION'];
+		if (!is_numeric($version)) {
+			$this->e400("Invalid If-Modified-Since-Version value");
+		}
+		
+		if ($this->permissions->canAccess($this->objectLibraryID)
+				&& Zotero_Libraries::getVersion($this->objectLibraryID) <= (int) $version) {
 			$this->e304();
 		}
 	}
